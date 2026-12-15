@@ -1,25 +1,27 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings
 from typing import Optional
 import os
+import secrets
 
 
 class Settings(BaseSettings):
     # App
     APP_NAME: str = "CityPulse AI"
     APP_VERSION: str = "1.0.0"
-    DEBUG: bool = True
+    DEBUG: bool = False
 
-    # Security
-    SECRET_KEY: str = "citypulse-super-secret-key-change-in-production-2024"
+    # Security — set SECRET_KEY in environment for production
+    SECRET_KEY: str = Field(default_factory=lambda: secrets.token_urlsafe(32))
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
 
-    # Database - SQLite for local dev, swap to PostgreSQL URL for production
+    # Database - SQLite for local dev, PostgreSQL (postgresql+asyncpg://) for production
     DATABASE_URL: str = "sqlite+aiosqlite:////tmp/citypulse.db" if os.getenv("VERCEL") else "sqlite+aiosqlite:///./citypulse.db"
 
-    # AI Provider — "ollama" uses local Ollama; set GEMINI_API_KEY to use Gemini instead
+    # AI Provider — "auto" uses Gemini if GEMINI_API_KEY is set, else Ollama/mock
     GEMINI_API_KEY: Optional[str] = None
-    AI_PROVIDER: str = "ollama"  # "auto" | "ollama" | "gemini" | "mock"
+    AI_PROVIDER: str = "auto"  # "auto" | "ollama" | "gemini" | "mock"
 
     # Ollama local AI configuration
     OLLAMA_BASE_URL: str = "http://localhost:11434"
