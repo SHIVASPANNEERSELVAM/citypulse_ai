@@ -7,16 +7,17 @@ from app.core.config import settings
 
 def _prepare_database_config(raw_url: str) -> tuple[str, dict, dict]:
     """Normalize DATABASE_URL for async SQLAlchemy and configure driver connect_args."""
-    if raw_url.startswith("sqlite"):
-        return raw_url, {"check_same_thread": False}, {}
+    cleaned_url = raw_url.strip().strip('"').strip("'")
+    if cleaned_url.startswith("sqlite"):
+        return cleaned_url, {"check_same_thread": False}, {}
 
     # Normalize postgres:// or postgresql:// to postgresql+asyncpg://
-    if raw_url.startswith("postgres://"):
-        url = "postgresql+asyncpg://" + raw_url[len("postgres://"):]
-    elif raw_url.startswith("postgresql://"):
-        url = "postgresql+asyncpg://" + raw_url[len("postgresql://"):]
+    if cleaned_url.startswith("postgres://"):
+        url = "postgresql+asyncpg://" + cleaned_url[len("postgres://"):]
+    elif cleaned_url.startswith("postgresql://"):
+        url = "postgresql+asyncpg://" + cleaned_url[len("postgresql://"):]
     else:
-        url = raw_url
+        url = cleaned_url
 
     connect_args: dict = {}
     if url.startswith("postgresql+asyncpg://"):
@@ -64,6 +65,15 @@ async def init_db():
     """Create all tables on startup."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+
+def get_database_status() -> str:
+    """Return a human-readable label for the active SQLAlchemy engine dialect."""
+    if engine.dialect.name == "postgresql":
+        return "PostgreSQL (asyncpg)"
+    if engine.dialect.name == "sqlite":
+        return "SQLite (local)"
+    return engine.dialect.name
 
 
 async def get_db():

@@ -1,4 +1,4 @@
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
 from typing import Optional
 import os
@@ -35,6 +35,14 @@ class Settings(BaseSettings):
 
     # CORS
     FRONTEND_URL: str = "http://localhost:3000"
+
+    @model_validator(mode="after")
+    def validate_database_url(self) -> "Settings":
+        cleaned = self.DATABASE_URL.strip().strip('"').strip("'")
+        if os.getenv("RENDER") and (not cleaned or cleaned.startswith("sqlite")):
+            raise ValueError("DATABASE_URL must be set to a PostgreSQL URL in Render production")
+        self.DATABASE_URL = cleaned
+        return self
 
     class Config:
         env_file = ".env"

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
-from app.core.database import init_db
+from app.core.database import engine, get_database_status, init_db
 from app.api import auth, reports, ai, analytics
 
 
@@ -14,7 +14,7 @@ async def lifespan(app: FastAPI):
     await init_db()
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     yield
-    # Shutdown: nothing to clean up for SQLite
+    await engine.dispose()
 
 
 app = FastAPI(
@@ -62,5 +62,5 @@ async def health_check():
         "app": settings.APP_NAME,
         "version": settings.APP_VERSION,
         "ai_provider": type(ai_service).__name__,
-        "database": "SQLite (local)",
+        "database": get_database_status(),
     }
