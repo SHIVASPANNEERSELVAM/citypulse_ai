@@ -22,8 +22,8 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     avatar_url = Column(String(500), nullable=True)
     phone = Column(String(50), nullable=True)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     # Relationships
     reports = relationship("Report", back_populates="user", foreign_keys="Report.user_id")

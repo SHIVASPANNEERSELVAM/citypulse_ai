@@ -13,7 +13,7 @@ class ReportStatusHistory(Base):
     new_status = Column(String(50), nullable=False)
     changed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     note = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     # Relationships
     report = relationship("Report", back_populates="status_history")

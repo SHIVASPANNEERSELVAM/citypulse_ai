@@ -11,7 +11,7 @@ class AuthorityNote(Base):
     report_id = Column(Integer, ForeignKey("reports.id"), nullable=False)
     author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     content = Column(Text, nullable=False)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     # Relationships
     report = relationship("Report", back_populates="notes")

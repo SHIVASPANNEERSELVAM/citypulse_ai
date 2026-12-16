@@ -16,7 +16,7 @@ class AIAnalysis(Base):
     recommended_action = Column(Text, nullable=False)
     model_name = Column(String(100), default="mock-v1")
     raw_response = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     # Relationships
     report = relationship("Report", back_populates="ai_analysis")
