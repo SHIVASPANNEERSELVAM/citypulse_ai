@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
-from app.core.database import engine, get_database_status, init_db
+from app.core.database import check_database_connection, engine, init_db
 from app.api import auth, reports, ai, analytics
 
 
@@ -62,5 +62,5 @@ async def health_check():
         "app": settings.APP_NAME,
         "version": settings.APP_VERSION,
         "ai_provider": type(ai_service).__name__,
-        "database": get_database_status(),
+        "database": await check_database_connection(),
     }

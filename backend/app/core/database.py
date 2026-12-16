@@ -1,5 +1,6 @@
 import ssl
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 from app.core.config import settings
@@ -65,6 +66,16 @@ async def init_db():
     """Create all tables on startup."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+
+async def check_database_connection() -> str:
+    """Verify live database connectivity using SELECT 1."""
+    try:
+        async with engine.connect() as conn:
+            await conn.execute(text("SELECT 1"))
+        return "connected"
+    except Exception:
+        return "disconnected"
 
 
 def get_database_status() -> str:
